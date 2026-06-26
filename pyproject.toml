@@ -1,0 +1,53 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "python-patterns-mcp"
+version = "0.1.0"
+description = "MCP server that exposes the 23 Gang of Four design patterns to AI coding agents — Python edition."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+authors = [{ name = "python-patterns-mcp contributors" }]
+keywords = ["mcp", "design-patterns", "gof", "python", "ai-agent"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Software Development :: Libraries",
+]
+dependencies = [
+    "mcp>=1.2.0",
+    "jinja2>=3.1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "ruff>=0.5",
+]
+
+[project.scripts]
+python-patterns-mcp = "python_patterns_mcp.__main__:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/python_patterns_mcp"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"resources" = "python_patterns_mcp/resources"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]

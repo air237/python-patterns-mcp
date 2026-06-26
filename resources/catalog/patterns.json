@@ -1,0 +1,167 @@
+{
+  "patterns": [
+    {
+      "pattern": "ABSTRACT_FACTORY",
+      "intent": "Lets you produce families of related objects without specifying their concrete classes.",
+      "problem": "You need to create families of related products (e.g. ModernChair + ModernSofa, VictorianChair + VictorianSofa) and want to guarantee they fit together, without coupling client code to specific concrete classes.",
+      "python_note": "ABCs (abc.ABC) make the abstract factory contract explicit. Concrete factories often live as module-level singletons.",
+      "aliases": ["Kit"]
+    },
+    {
+      "pattern": "BUILDER",
+      "intent": "Lets you construct complex objects step by step. The same construction code can produce different types and representations of an object.",
+      "problem": "You have an object with many optional / mutually-dependent fields and keyword arguments alone are too lax (no fluent chaining, no cross-field validation, no immutable result).",
+      "python_note": "Often unnecessary in Python (keyword arguments + dataclasses solve telescoping constructors). Justified when you need fluent chaining, staged construction, or shared sub-builders.",
+      "aliases": []
+    },
+    {
+      "pattern": "FACTORY_METHOD",
+      "intent": "Defines an interface for creating an object, but lets subclasses decide which class to instantiate.",
+      "problem": "You want a base class to delegate the choice of concrete subclass to its subclasses, so a framework can be open for extension but closed for modification.",
+      "python_note": "Implemented with abc.ABC + @abstractmethod, or a classmethod factory function. Duck typing means clients don't need an interface declaration.",
+      "aliases": ["Virtual Constructor"]
+    },
+    {
+      "pattern": "PROTOTYPE",
+      "intent": "Lets you copy existing objects without making your code dependent on their classes.",
+      "problem": "You need to clone an object whose concrete class is not known at compile time, or whose internal fields are private and not reachable through the normal constructor.",
+      "python_note": "Python ships with copy.copy / copy.deepcopy. The Prototype pattern is essentially built into the language.",
+      "aliases": ["Clone"]
+    },
+    {
+      "pattern": "SINGLETON",
+      "intent": "Ensures a class has only one instance and provides a global access point to it.",
+      "problem": "You need exactly one instance of a class (e.g. a logger, a configuration registry, a connection pool) shared across the whole process, accessible from anywhere and constructed lazily.",
+      "python_note": "Python idiom: a module-level object is already a singleton (modules are cached in sys.modules). When a class is required, override __new__ to return the cached instance. Avoid metaclass-based singletons unless you really need them.",
+      "aliases": ["Borg"]
+    },
+
+    {
+      "pattern": "ADAPTER",
+      "intent": "Allows objects with incompatible interfaces to collaborate.",
+      "problem": "You have a class with an interface the client cannot use directly (legacy library, third-party API, different naming convention) and you cannot or do not want to change either side.",
+      "python_note": "Duck typing reduces the need for explicit adapters — often a thin wrapper class or a function suffices.",
+      "aliases": ["Wrapper"]
+    },
+    {
+      "pattern": "BRIDGE",
+      "intent": "Splits a large class or a set of closely related classes into two separate hierarchies — abstraction and implementation — which can be developed independently.",
+      "problem": "Your class hierarchy is growing along two independent dimensions (e.g. Shape × Renderer, Device × Remote) and inheritance creates a combinatorial explosion of subclasses.",
+      "python_note": "Composition over inheritance — Bridge in Python is usually plain composition with a Protocol or ABC defining the implementor.",
+      "aliases": []
+    },
+    {
+      "pattern": "COMPOSITE",
+      "intent": "Lets you compose objects into tree structures and then work with these structures as if they were individual objects.",
+      "problem": "You need to treat leaves and composites uniformly (a single File and a Folder of files both respond to `size()`, `render()`, `delete()`…) without scattering type checks.",
+      "python_note": "Duck typing lets Leaf and Composite share an implicit interface — no formal abstract class needed, though abc.ABC makes the contract explicit.",
+      "aliases": ["Object Tree"]
+    },
+    {
+      "pattern": "DECORATOR",
+      "intent": "Lets you attach new behaviors to objects by placing them inside special wrapper objects that contain those behaviors.",
+      "problem": "You want to add responsibilities (logging, caching, encryption,…) to individual objects at runtime, without subclass explosion and without changing existing code.",
+      "python_note": "Distinct from Python's @decorator syntax (which decorates functions/classes at definition time). The GoF Decorator pattern wraps OBJECTS at runtime, stacking behaviour. Both share the same name and idea.",
+      "aliases": ["Wrapper"]
+    },
+    {
+      "pattern": "FACADE",
+      "intent": "Provides a simplified interface to a library, a framework, or any other complex set of classes.",
+      "problem": "A subsystem is hard to use directly (many classes, complex initialization, brittle ordering). You want one stable entry point that hides the mess.",
+      "python_note": "A module's __init__.py is often a natural Facade — only the curated names go into __all__.",
+      "aliases": []
+    },
+    {
+      "pattern": "FLYWEIGHT",
+      "intent": "Lets you fit more objects into the available RAM by sharing common parts of state between multiple objects instead of keeping all of the data in each object.",
+      "problem": "You need to create huge numbers of similar objects (game particles, glyphs, tree leaves) and intrinsic state can be shared across them while extrinsic state is passed in per call.",
+      "python_note": "Python's sys.intern() and functools.lru_cache implement Flyweight for strings and function results. For custom objects, a factory + WeakValueDictionary cache is the idiomatic recipe.",
+      "aliases": ["Cache"]
+    },
+    {
+      "pattern": "PROXY",
+      "intent": "Provides a surrogate or placeholder for another object. A proxy controls access to the original, performing work before or after the request reaches it.",
+      "problem": "You need lazy loading, access control, logging, caching, or remote invocation around an object — without forcing every caller to know about it.",
+      "python_note": "Python's __getattr__ / __getattribute__ make transparent proxies trivial. weakref.proxy is a built-in lifetime proxy.",
+      "aliases": ["Surrogate"]
+    },
+
+    {
+      "pattern": "CHAIN_OF_RESPONSIBILITY",
+      "intent": "Lets you pass requests along a chain of handlers. Each handler decides to process the request or to forward it to the next handler.",
+      "problem": "Several objects can handle a request and you do not want callers to know which one (servlet filters, validation pipelines, authorization layers).",
+      "python_note": "A list of callables and a small dispatch loop is often enough. Class-based chains are useful when handlers need state.",
+      "aliases": ["CoR"]
+    },
+    {
+      "pattern": "COMMAND",
+      "intent": "Turns a request into a stand-alone object containing all information about the request. The object can be passed, queued, logged, or undone.",
+      "problem": "You need undo/redo, scheduled execution, logging of operations, or to decouple UI elements from the business logic they trigger.",
+      "python_note": "A callable + closure already captures \"a request\" in Python. The full Command pattern shines when you need explicit undo() and serializability.",
+      "aliases": ["Action", "Transaction"]
+    },
+    {
+      "pattern": "INTERPRETER",
+      "intent": "Given a language, defines a representation for its grammar along with an interpreter that uses the representation to interpret sentences.",
+      "problem": "You need to evaluate sentences in a simple, recurring language (boolean expressions, query DSLs, formula parsers) and the grammar is stable enough that a class per rule pays off.",
+      "python_note": "AST-based and rarely needed in pure form. Python's own ast module is a fine reference.",
+      "aliases": []
+    },
+    {
+      "pattern": "ITERATOR",
+      "intent": "Lets you traverse elements of a collection without exposing its underlying representation.",
+      "problem": "Clients should walk over the elements of a complex aggregate (tree, graph, custom container) without learning its internal structure.",
+      "python_note": "Native to Python: __iter__ + __next__ is the iterator protocol; generator functions / generator expressions are first-class iterators.",
+      "aliases": ["Cursor"]
+    },
+    {
+      "pattern": "MEDIATOR",
+      "intent": "Reduces chaotic dependencies between objects by restricting direct communication and forcing them to collaborate through a mediator.",
+      "problem": "A web of N components each talks directly to the others. Adding or removing one breaks many. A mediator centralises the wiring.",
+      "python_note": "Often combined with an EventBus / pub-sub. asyncio.Queue is a lightweight mediator for coroutines.",
+      "aliases": ["Intermediary", "Controller"]
+    },
+    {
+      "pattern": "MEMENTO",
+      "intent": "Lets you save and restore the previous state of an object without revealing the details of its implementation.",
+      "problem": "You need undo / snapshot semantics but don't want clients touching internal state directly.",
+      "python_note": "copy.deepcopy + a stack is the simplest implementation. For richer cases, use __getstate__/__setstate__ (the pickle protocol).",
+      "aliases": ["Snapshot"]
+    },
+    {
+      "pattern": "OBSERVER",
+      "intent": "Lets you define a subscription mechanism to notify multiple objects about any events that happen to the object they're observing.",
+      "problem": "Multiple objects must react to changes in another, and the publisher must not know who its subscribers are.",
+      "python_note": "Iterate over a snapshot of subscribers when emitting to avoid concurrent-modification bugs. weakref.WeakSet prevents listener-leaks when subscribers are short-lived.",
+      "aliases": ["Event-Subscriber", "Listener", "Pub-Sub"]
+    },
+    {
+      "pattern": "STATE",
+      "intent": "Lets an object alter its behavior when its internal state changes. The object appears to change its class.",
+      "problem": "A class is dominated by giant if/elif on a `state` field and behaviour depends on it. State objects extract each branch into its own class.",
+      "python_note": "First-class functions are an alternative — store the current behaviour as a callable on the context.",
+      "aliases": []
+    },
+    {
+      "pattern": "STRATEGY",
+      "intent": "Lets you define a family of algorithms, put each into a separate class, and make their objects interchangeable.",
+      "problem": "A class supports several variants of an algorithm and switching them at runtime via subclassing would explode the type hierarchy.",
+      "python_note": "Since functions are first-class, a Strategy in Python is most often just a callable parameter. A class-based Strategy is justified when the strategy needs state.",
+      "aliases": []
+    },
+    {
+      "pattern": "TEMPLATE_METHOD",
+      "intent": "Defines the skeleton of an algorithm in a superclass and lets subclasses override specific steps without changing the algorithm's structure.",
+      "problem": "Several classes execute the same algorithm with small per-class variations. Duplicating the skeleton invites bugs.",
+      "python_note": "ABCs let you mark only the variable steps as @abstractmethod, freezing the algorithm in the concrete method.",
+      "aliases": []
+    },
+    {
+      "pattern": "VISITOR",
+      "intent": "Lets you separate algorithms from the objects on which they operate.",
+      "problem": "You need to apply many unrelated operations to a stable hierarchy of element classes (AST nodes, scene-graph nodes) without polluting the elements with each new operation.",
+      "python_note": "functools.singledispatch is the Pythonic Visitor — dispatch on the runtime type of the first argument. ast.NodeVisitor is a built-in example.",
+      "aliases": []
+    }
+  ]
+}
