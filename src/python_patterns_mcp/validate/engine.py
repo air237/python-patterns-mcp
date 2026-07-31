@@ -5,10 +5,24 @@ from __future__ import annotations
 import ast
 
 from ..catalog import Pattern
+from .abstract_factory import AbstractFactoryValidator
+from .adapter import AdapterValidator
 from .base import PatternValidator, ValidationIssue
+from .bridge import BridgeValidator
 from .builder import BuilderValidator
+from .chain_of_responsibility import ChainOfResponsibilityValidator
+from .command import CommandValidator
+from .composite import CompositeValidator
+from .decorator import DecoratorValidator
+from .facade import FacadeValidator
+from .factory_method import FactoryMethodValidator
+from .mediator import MediatorValidator
+from .proxy import ProxyValidator
 from .singleton import SingletonValidator
+from .state import StateValidator
 from .strategy import StrategyValidator
+from .template_method import TemplateMethodValidator
+from .visitor import VisitorValidator
 
 
 class PatternValidationEngine:
@@ -24,6 +38,20 @@ class PatternValidationEngine:
                     SingletonValidator(),
                     BuilderValidator(),
                     StrategyValidator(),
+                    FactoryMethodValidator(),
+                    DecoratorValidator(),
+                    AdapterValidator(),
+                    StateValidator(),
+                    CommandValidator(),
+                    TemplateMethodValidator(),
+                    CompositeValidator(),
+                    ProxyValidator(),
+                    AbstractFactoryValidator(),
+                    BridgeValidator(),
+                    FacadeValidator(),
+                    VisitorValidator(),
+                    ChainOfResponsibilityValidator(),
+                    MediatorValidator(),
                 )
             }
             cls._instance = inst

@@ -11,6 +11,7 @@ def register_refactor_pattern(mcp: FastMCP) -> None:
     """Register the ``refactor_to_pattern`` tool on ``mcp``."""
 
     engine = PatternRefactoringEngine.get_instance()
+    supported_ids = ", ".join(engine.supported_refactoring_ids())
 
     @mcp.tool(
         name="refactor_to_pattern",
@@ -18,7 +19,7 @@ def register_refactor_pattern(mcp: FastMCP) -> None:
             "Apply a small, idempotent refactoring to a Python source. Returns the "
             "rewritten code plus a change log. Use validate_pattern first to "
             "discover which refactoring to apply. Supported in this build: "
-            "singleton-add-new-guard, singleton-add-init-once-guard."
+            + supported_ids + "."
         ),
     )
     def refactor_to_pattern(source: str, refactoring: str) -> dict:

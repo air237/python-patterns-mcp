@@ -81,16 +81,43 @@ a one-variant "Strategy" that should just be a function.
 | Capability | Supported patterns |
 |---|---|
 | `list_patterns` | All **23** GoF patterns |
-| `pattern_examples` | **8** patterns: Singleton, Builder, Factory Method, Strategy, Observer, Decorator, Adapter, Iterator |
-| `generate_pattern` | **4** patterns: Singleton, Builder, Strategy, Observer |
-| `detect_pattern` | **4** patterns: Singleton, Builder, Strategy, Observer |
-| `validate_pattern` | **3** patterns: Singleton, Builder, Strategy |
-| `refactor_to_pattern` | **2** refactorings: `singleton-add-new-guard`, `singleton-add-init-once-guard` |
+| `pattern_examples` | All **23** GoF patterns |
+| `generate_pattern` | All **23** GoF patterns |
+| `detect_pattern` | All **23** GoF patterns |
+| `validate_pattern` | **18** patterns (Group A + Group B; Group C — Prototype, Flyweight, Interpreter, Iterator, Memento — is deliberately detection-only, mirroring Java `COVERAGE.md`) |
+| `refactor_to_pattern` | **13** idempotent recipes across 11 patterns |
 
-Adding a new pattern is a matter of dropping a file in
-`resources/examples/<slug>/` and (for the AST tools) writing a small
-detector / validator / refactoring class. See the **Roadmap** section below
-for what's outstanding.
+#### Per-pattern feature matrix
+
+Legend: **A** = full 4-tool + refactor · **B** = 4-tool, no refactor · **C** = detection-only.
+
+| Pattern | Category | Tier | Examples | Generator | Detector | Validator | Refactorings |
+|---|---|---|:---:|:---:|:---:|:---:|:---|
+| Singleton | Creational | A | ✅ | ✅ | ✅ | ✅ | `singleton-add-new-guard`, `singleton-add-init-once-guard`, `singleton-add-threading-lock`, `singleton-add-get-instance` |
+| Factory Method | Creational | A | ✅ | ✅ | ✅ | ✅ | `factory-method-make-creator-abstract` |
+| Builder | Creational | A | ✅ | ✅ | ✅ | ✅ | *(no reducible recipe)* |
+| Adapter | Structural | A | ✅ | ✅ | ✅ | ✅ | `adapter-privatize-adaptee` |
+| Decorator | Structural | A | ✅ | ✅ | ✅ | ✅ | `decorator-privatize-wrappee` |
+| Composite | Structural | A | ✅ | ✅ | ✅ | ✅ | `composite-privatize-children` |
+| Proxy | Structural | A | ✅ | ✅ | ✅ | ✅ | `proxy-privatize-subject` |
+| Command | Behavioral | A | ✅ | ✅ | ✅ | ✅ | `command-mark-implementations-final` |
+| Observer | Behavioral | A | ✅ | ✅ | ✅ | ✅ | `observer-snapshot-iteration` |
+| State | Behavioral | A | ✅ | ✅ | ✅ | ✅ | `state-mark-implementations-final` |
+| Strategy | Behavioral | A | ✅ | ✅ | ✅ | ✅ | *(no reducible recipe)* |
+| Template Method | Behavioral | A | ✅ | ✅ | ✅ | ✅ | `template-method-mark-final` |
+| Abstract Factory | Creational | B | ✅ | ✅ | ✅ | ✅ | — |
+| Bridge | Structural | B | ✅ | ✅ | ✅ | ✅ | — |
+| Facade | Structural | B | ✅ | ✅ | ✅ | ✅ | — |
+| Chain of Responsibility | Behavioral | B | ✅ | ✅ | ✅ | ✅ | — |
+| Mediator | Behavioral | B | ✅ | ✅ | ✅ | ✅ | — |
+| Visitor | Behavioral | B | ✅ | ✅ | ✅ | ✅ | — |
+| Prototype | Creational | C | ✅ | ✅ | ✅ | — | — |
+| Flyweight | Structural | C | ✅ | ✅ | ✅ | — | — |
+| Interpreter | Behavioral | C | ✅ | ✅ | ✅ | — | — |
+| Iterator | Behavioral | C | ✅ | ✅ | ✅ | — | — |
+| Memento | Behavioral | C | ✅ | ✅ | ✅ | — | — |
+
+See [`COVERAGE.md`](./COVERAGE.md) for the same matrix plus the Java-parity delta.
 
 ## Tools — full reference with examples
 
@@ -388,7 +415,7 @@ Received 7 response(s) on stdout
 
 ```bash
 pytest -v
-# 36 passed in 0.5s
+# 117 passed in 0.6s
 ```
 
 The test suite covers every tool end-to-end. A particularly satisfying test
@@ -451,90 +478,46 @@ python-patterns-mcp/
 
 ## Roadmap
 
-The architecture lets you grow any of the five capability tables (`pattern_examples`,
-`generate_pattern`, `detect_pattern`, `validate_pattern`, `refactor_to_pattern`)
-just by **adding one file per pattern** — no changes to the existing engines.
-Per capability, this is what's still open:
+The architecture lets you grow any of the five capability tables just by
+**adding one file per pattern** — no changes to the existing engines.
+The initial full-parity milestone is done — every GoF pattern has an
+example, a generator, and a detector, and Group A + B additionally have
+validators. What's still open is either **out of scope** or **quality
+improvement** rather than "coverage".
 
-### `pattern_examples` — 15 patterns to go
+### Out-of-scope
 
-Add a Pythonic example file under `resources/examples/<slug>/` and the
-loader picks it up automatically. Examples-loader test (`tests/test_examples.py`)
-auto-asserts each example is valid Python.
+* **`validate_pattern` for Group C** (Prototype, Flyweight, Interpreter,
+  Iterator, Memento) — matches Java's `COVERAGE.md` decision. The pitfalls
+  in these five patterns are too diffuse to reduce to a small set of
+  actionable rules; adding validators here tends to produce noise.
+* **`refactor_to_pattern` for Group B** (Abstract Factory, Bridge, Facade,
+  Visitor, Chain of Responsibility, Mediator) — these patterns' typical
+  fixes require design-level judgement, not a one-line AST edit.
 
-| Priority | Pattern | Notes for the example |
-|---|---|---|
-| P1 | **Composite** | `dataclass` Leaf + Composite, duck-typed `size()` |
-| P1 | **Command** | callable+closure variant *and* class-based with `undo()` |
-| P1 | **Template Method** | `abc.ABC` with @abstractmethod for the variable step |
-| P1 | **Chain of Responsibility** | list-of-callables variant *and* class-based with `set_next()` |
-| P2 | **Abstract Factory** | ABC factory + two concrete factories |
-| P2 | **Proxy** | `__getattr__` transparent proxy + caching example |
-| P2 | **State** | callable-on-context variant *and* class-based |
-| P2 | **Mediator** | tiny chat-room mediator on top of `asyncio.Queue` |
-| P2 | **Visitor** | `functools.singledispatch` + a tiny AST walker |
-| P3 | **Bridge** | Shape × Renderer via composition + `Protocol` |
-| P3 | **Facade** | `__init__.py`-style facade with curated `__all__` |
-| P3 | **Flyweight** | `WeakValueDictionary`-backed factory |
-| P3 | **Prototype** | `copy.deepcopy` recipe + custom `__copy__` hook |
-| P3 | **Memento** | pickle-protocol-based snapshot/restore |
-| P3 | **Interpreter** | tiny boolean-expression evaluator |
+### Nice-to-haves
 
-### `generate_pattern` — 4 templates to go
-
-Drop a `resources/templates/<slug>/__type__.py.jinja` and update the
-`_SUPPORTED` set in `generate/generator.py`. The Jinja context exposes
-`type_name`, `module_name`, and a pre-computed `snake_name`.
-
-- Factory Method, Decorator, Adapter, Command — the four patterns where a
-  generator pays off (the rest are either too small to template usefully,
-  or too situation-specific).
-
-### `detect_pattern` — 8 detectors to go
-
-Subclass `PatternDetector`, set `self.pattern`, walk the AST, return a
-list of `DetectedPattern`. Register in `detect/engine.py`.
-
-- Factory Method, Decorator, Adapter, Composite, Command, Iterator,
-  Template Method, State.
-
-### `validate_pattern` — patterns waiting for a validator
-
-Same recipe (`PatternValidator` subclass, register in `validate/engine.py`).
-High-value targets where Python-specific mistakes are common:
-
-- **Observer** — flag listeners stored without `weakref` (leak risk),
-  detect iteration over the live list instead of a snapshot.
-- **Iterator** — flag `__iter__` returning `self` while `__next__` is
-  *also* destructive (single-shot iterator that masquerades as iterable).
-- **Decorator** — flag wrappers that forget to delegate one or more
-  methods of the wrappee's interface.
-- **Factory Method** — flag concrete subclasses that don't override the
-  factory method.
-
-### `refactor_to_pattern` — more idempotent rewrites
-
-Subclass `Refactoring`, set `refactoring_id`, return a `RefactoringResult`.
-
-- `singleton-add-threading-lock` — wrap the `__new__` body in a
-  double-checked `with cls._lock:` block.
-- `singleton-add-get-instance` — add the readability `@classmethod`.
-- `builder-make-fields-final` — convert a Builder's product into a
-  frozen `@dataclass(slots=True)`.
-- `observer-snapshot-iteration` — change `for x in self._listeners:` to
-  `for x in list(self._listeners):` inside `emit`.
+* **Detector confidence tuning** — every pattern already emits a
+  0.0..1.0 score and a `signals[]` breakdown. Fine-tuning the base +
+  per-signal weights against a wider corpus of real Python code would
+  reduce false positives further.
+* **More validator rules** — e.g. Observer listener leak (missing
+  `weakref`), Iterator single-shot detection, Decorator delegation
+  completeness, Factory Method concrete-override coverage.
+* **Custom refactorings** — e.g. `builder-make-fields-final` (convert a
+  Builder's product into a frozen `@dataclass(slots=True)`).
 
 ### Project-level work
 
-- GitHub Actions CI (mirror the Java repo's `mvn verify` setup)
-- PyPI publish workflow
-- `mcp dev` / MCP Inspector wiring for interactive exploration
-- More tests around the `directory` mode of `detect_pattern`
+* GitHub Actions CI (mirror the Java repo's `mvn verify` setup)
+* PyPI publish workflow
+* `mcp dev` / MCP Inspector wiring for interactive exploration
+* More tests around the `directory` mode of `detect_pattern`
   (large recursive scans, parse-error reporting)
 
-PRs welcome on any line above. The simplest first contribution is **one
-more `pattern_examples` entry** — it's a single file, the test will
-auto-cover it.
+PRs welcome. The simplest way to contribute is to open an issue with a
+real-world Python snippet where a detector misfires — the fix is usually
+a single-line adjustment to the pattern's signal weights.
 
 ## License
 

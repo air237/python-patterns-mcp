@@ -15,6 +15,7 @@ def register_validate_pattern(mcp: FastMCP) -> None:
     """Register the ``validate_pattern`` tool on ``mcp``."""
 
     engine = PatternValidationEngine.get_instance()
+    supported_slugs = ", ".join(sorted(p.slug for p in engine.supported_patterns()))
 
     @mcp.tool(
         name="validate_pattern",
@@ -23,7 +24,7 @@ def register_validate_pattern(mcp: FastMCP) -> None:
             "Python source. Returns issues grouped by ERROR / WARNING / INFO, each "
             "with a concrete suggestion. Pass 'pattern' to focus on one; omit to "
             "validate every supported pattern in the source. Supported in this "
-            "build: singleton, builder, strategy."
+            "build: " + supported_slugs + "."
         ),
     )
     def validate_pattern(source: str, pattern: str | None = None) -> dict:

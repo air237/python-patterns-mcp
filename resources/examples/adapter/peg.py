@@ -48,4 +48,4 @@ class SquarePegAdapter(RoundPeg):
 
     def __init__(self, peg: SquarePeg) -> None:
         super().__init__(radius=peg.width * math.sqrt(2) / 2)
-        self.adapted = peg
+        self._adapted = peg

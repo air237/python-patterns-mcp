@@ -11,6 +11,21 @@ SUPPLIED_PATTERNS = [
     Pattern.DECORATOR,
     Pattern.ADAPTER,
     Pattern.ITERATOR,
+    Pattern.STATE,
+    Pattern.COMMAND,
+    Pattern.TEMPLATE_METHOD,
+    Pattern.COMPOSITE,
+    Pattern.PROXY,
+    Pattern.ABSTRACT_FACTORY,
+    Pattern.BRIDGE,
+    Pattern.FACADE,
+    Pattern.VISITOR,
+    Pattern.CHAIN_OF_RESPONSIBILITY,
+    Pattern.MEDIATOR,
+    Pattern.PROTOTYPE,
+    Pattern.FLYWEIGHT,
+    Pattern.INTERPRETER,
+    Pattern.MEMENTO,
 ]
 
 

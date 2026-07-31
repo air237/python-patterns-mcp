@@ -14,6 +14,7 @@ def register_generate_pattern(mcp: FastMCP) -> None:
     """Register the ``generate_pattern`` tool on ``mcp``."""
 
     generator = PatternGenerator.get_instance()
+    supported_slugs = ", ".join(sorted(p.slug for p in generator.supported_patterns()))
 
     @mcp.tool(
         name="generate_pattern",
@@ -21,8 +22,8 @@ def register_generate_pattern(mcp: FastMCP) -> None:
             "Generate a customised Python implementation of a design pattern, "
             "using the caller's module name and main type name. Returns the "
             "rendered source code, ready to import. Supported patterns in this "
-            "build: singleton, builder, strategy, observer. Other patterns return "
-            "a tool error directing the caller to `pattern_examples`."
+            "build: " + supported_slugs + ". Other patterns return a tool error "
+            "directing the caller to `pattern_examples`."
         ),
     )
     def generate_pattern(

@@ -11,12 +11,14 @@ from mcp.server.fastmcp import FastMCP
 from ..detect import PatternDetectionEngine
 
 _MAX_FILES = 1000
+_MAX_FILE_BYTES = 1_048_576  # 1 MB — mirrors Java parity
 
 
 def register_detect_pattern(mcp: FastMCP) -> None:
     """Register the ``detect_pattern`` tool on ``mcp``."""
 
     engine = PatternDetectionEngine.get_instance()
+    supported_slugs = ", ".join(sorted(p.slug for p in engine.supported_patterns()))
 
     @mcp.tool(
         name="detect_pattern",
@@ -26,9 +28,11 @@ def register_detect_pattern(mcp: FastMCP) -> None:
             "confidence (0-1) and the structural signals that fired, with the "
             "originating file for every hit. Supports three input modes — pass "
             "exactly one of: 'source' (inline string), 'paths' (list of .py files "
-            "on disk), or 'directory' (recursive scan). Per-file parse failures are "
-            "reported in 'errors' and do NOT abort the batch. Supported patterns in "
-            "this build: singleton, builder, strategy, observer."
+            "on disk), or 'directory' (recursive scan, capped at 1000 files). "
+            "Per-file failures (missing / too large / parse errors) are reported "
+            "in 'errors' and do NOT abort the batch. Files larger than 1 MiB are "
+            "skipped with an error entry. Supported patterns in this build: "
+            + supported_slugs + "."
         ),
     )
     def detect_pattern(
@@ -53,10 +57,7 @@ def register_detect_pattern(mcp: FastMCP) -> None:
                 if not p.is_file():
                     errors.append({"path": raw, "error": "file not found"})
                     continue
-                try:
-                    units.append((str(p), p.read_text(encoding="utf-8")))
-                except OSError as e:
-                    errors.append({"path": raw, "error": str(e)})
+                _read_file(p, units, errors)
         elif directory is not None:
             root = Path(directory)
             if not root.is_dir():
@@ -68,10 +69,7 @@ def register_detect_pattern(mcp: FastMCP) -> None:
                     f"cap is {_MAX_FILES}"
                 )
             for p in collected:
-                try:
-                    units.append((str(p), p.read_text(encoding="utf-8")))
-                except OSError as e:
-                    errors.append({"path": str(p), "error": str(e)})
+                _read_file(p, units, errors)
 
         all_hits: list[dict] = []
         for label, text in units:
@@ -89,3 +87,28 @@ def register_detect_pattern(mcp: FastMCP) -> None:
             "errors": errors,
             "supported_patterns": [p.name for p in engine.supported_patterns()],
         }
+
+
+def _read_file(p: Path, units: list, errors: list) -> None:
+    """Read ``p`` into ``units`` respecting the per-file byte cap.
+
+    Files that are too large or fail to open become entries in ``errors``.
+    """
+    try:
+        size = p.stat().st_size
+    except OSError as e:
+        errors.append({"path": str(p), "error": str(e)})
+        return
+    if size > _MAX_FILE_BYTES:
+        errors.append({
+            "path": str(p),
+            "error": (
+                f"file too large: {size} bytes exceeds cap of "
+                f"{_MAX_FILE_BYTES} bytes (1 MiB)"
+            ),
+        })
+        return
+    try:
+        units.append((str(p), p.read_text(encoding="utf-8")))
+    except OSError as e:
+        errors.append({"path": str(p), "error": str(e)})
