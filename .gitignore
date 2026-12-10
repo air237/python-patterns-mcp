@@ -30,6 +30,3 @@ htmlcov/
 .vscode/
 *.swp
 .DS_Store
-
-# uv
-uv.lock
